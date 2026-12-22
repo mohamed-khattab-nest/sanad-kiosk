@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1315">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>سَنَد</title>
+<style>
+    :root {
+        --ink: #1B1B18;
+        --muted: #55554F;
+        --hairline: #E4E3DC;
+        --page: #F2F1ED;
+        --card: #FFFFFF;
+        --teal: #12A98F;
+        --teal-bright: #3BE3C6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+        background: var(--page);
+        color: var(--ink);
+        font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+    }
+    .card {
+        max-width: 1040px;
+        margin: 0 auto;
+        background: var(--card);
+        padding: 20px 18px 24px;
+        min-height: 100vh;
+    }
+    @media (min-width: 768px) {
+        .card { margin: 24px auto; border-radius: 24px; padding: 32px 40px 36px; min-height: 0; }
+    }
+
+    .head { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: default; }
+    .head h1 { font-size: 32px; line-height: 1.2; margin: 0 0 6px; letter-spacing: 0.5px; }
+    .head .fact { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+    .head .fact.known { color: var(--teal); }
+    .head .intro { margin: 0; font-size: 17px; line-height: 1.7; color: #2F2F2B; }
+
+    .stage {
+        margin-top: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        min-height: 60vh;
+        padding: 26px 16px 28px;
+        border-radius: 22px;
+        background: radial-gradient(120% 90% at 50% 0%, #17322D 0%, #0C1315 60%, #080C0D 100%);
+        color: #F3F7F6;
+        text-align: center;
+    }
+    @media (min-width: 768px) { .stage { min-height: 460px; padding: 34px 24px 36px; } }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #CFE7E2;
+        font-size: 15px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ED3B7; }
+    .status.is-listening .dot { animation: blink 0.9s ease-in-out infinite; }
+    .status.is-thinking .dot { background: #E8C468; animation: blink 0.6s ease-in-out infinite; }
+    .status.is-speaking .dot { background: #7FD1FF; }
+    .status.is-error .dot { background: #FF8A73; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .mic {
+        position: relative;
+        width: 148px;
+        height: 148px;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        color: #04211C;
+        background: linear-gradient(160deg, var(--teal-bright) 0%, var(--teal) 100%);
+        box-shadow: 0 12px 32px rgba(46, 211, 183, 0.28), inset 0 -6px 14px rgba(0, 0, 0, 0.18);
+        transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .mic:active { transform: scale(0.97); }
+    .mic:disabled { filter: grayscale(0.35) brightness(0.78); cursor: default; }
+    .mic svg { width: 62px; height: 62px; }
+    .mic.is-listening::before, .mic.is-listening::after {
+        content: "";
+        position: absolute;
+        inset: -10px;
+        border-radius: 50%;
+        border: 2px solid rgba(46, 211, 183, 0.55);
+        animation: ring 1.8s ease-out infinite;
+    }
+    .mic.is-listening::after { animation-delay: 0.9s; }
+    @keyframes ring { 0% { transform: scale(0.94); opacity: 0.9; } 100% { transform: scale(1.38); opacity: 0; } }
+    @media (min-width: 768px) { .mic { width: 168px; height: 168px; } .mic svg { width: 72px; height: 72px; } }
+
+    .reaction { display: flex; align-items: center; justify-content: center; min-height: 52px; }
+    .emoji { font-size: 58px; line-height: 1; }
+    @media (min-width: 768px) { .emoji { font-size: 66px; } }
+    .wave { display: flex; align-items: flex-end; gap: 6px; height: 44px; }
+    .wave i { display: block; width: 8px; border-radius: 4px; background: #2ED3B7; transform-origin: bottom; animation: bar 0.9s ease-in-out infinite; }
+    .wave i:nth-child(1) { height: 22px; animation-delay: 0s; }
+    .wave i:nth-child(2) { height: 34px; animation-delay: 0.12s; }
+    .wave i:nth-child(3) { height: 44px; animation-delay: 0.24s; }
+    .wave i:nth-child(4) { height: 30px; animation-delay: 0.36s; }
+    .wave i:nth-child(5) { height: 20px; animation-delay: 0.48s; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+
+    .heard { margin: 0; font-size: 15px; color: #9FBBB6; max-width: 34ch; }
+    .problem { margin: 0; font-size: 15px; color: #FFB4A8; max-width: 34ch; }
+    .replyBox { width: 100%; max-height: 280px; overflow-y: auto; }
+    .reply { margin: 0; font-size: 24px; line-height: 1.6; color: #FFFFFF; }
+    .reply.is-long { font-size: 20px; line-height: 1.65; }
+    @media (min-width: 768px) { .reply { font-size: 28px; } }
+    .placeholder { margin: 0; font-size: 16px; color: #7E9691; }
+
+    .caption { margin: 14px 0 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+
+    .fallback { margin-top: 22px; }
+    .fallback h2 { font-size: 18px; margin: 0 0 12px; }
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 18px;
+        font-family: inherit;
+        font-size: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--hairline);
+        background: #FFFFFF;
+        color: var(--ink);
+        cursor: pointer;
+    }
+    .btn.primary { background: #1F1F1C; color: #FFFFFF; border-color: #1F1F1C; }
+    .btn.primary:disabled { opacity: 0.45; cursor: default; }
+    .btn.compact { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+    .inputRow { display: flex; gap: 8px; align-items: center; }
+    .inputRow input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 14px;
+        font-family: inherit;
+        font-size: 16px;
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+        background: #FFFFFF;
+        color: var(--ink);
+    }
+    .inputRow input:focus, .field input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+    .panel {
+        margin-top: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+        background: #F8F8F5;
+    }
+    .panel h2 { margin: 0; font-size: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #3C3C38; }
+    .field input {
+        width: 100%;
+        padding: 12px 14px;
+        font-family: inherit;
+        font-size: 16px;
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+        background: #FFFFFF;
+        color: var(--ink);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+
+    .callout {
+        margin-top: 12px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #F1EEE6;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .callout strong { display: block; margin-bottom: 4px; }
+    .foot { margin: 24px 0 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="card">
+    <header class="head" id="head">
+        <h1>سَنَد</h1>
+        <p class="fact" id="fact">محتاج مفتاح Gemini</p>
+        <p class="intro">دوس الدايرة، اتكلم بالمصري، وسَنَد يرد عليك بالصوت. دوسة طويلة على العنوان تفتح الإعدادات.</p>
+    </header>
+
+    <section class="panel" id="settings" hidden>
+        <h2>الإعدادات</h2>
+        <label class="field">
+            <span>مفتاح Gemini API</span>
+            <input type="password" id="keyInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza...">
+        </label>
+        <label class="field">
+            <span>الموديل</span>
+            <input type="text" id="modelInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="gemini-2.5-flash">
+        </label>
+        <div class="actions">
+            <button type="button" class="btn primary" id="saveBtn">حفظ على الجهاز</button>
+            <button type="button" class="btn compact" id="clearBtn">امسح المفتاح</button>
+            <button type="button" class="btn compact" id="closeBtn">إغلاق</button>
+        </div>
+        <p class="note">المفتاح بيتخزن على الجهاز ده بس (مش في الصفحة)، ومش بيتبعت لحد غير جوجل. هاته مجانًا من aistudio.google.com/apikey.</p>
+        <p class="note" id="saveNote" hidden></p>
+    </section>
+
+    <section class="stage">
+        <div class="status" id="status" role="status" aria-live="polite">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="statusText">جاهز</span>
+        </div>
+
+        <button type="button" class="mic" id="mic" aria-label="اتكلم">
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="micIcon">
+                <path d="M12 15.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 1 0-7 0v6a3.5 3.5 0 0 0 3.5 3.5Z" fill="currentColor"/>
+                <path d="M6 11.5a6 6 0 0 0 12 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M12 17.6V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="stopIcon" hidden>
+                <rect x="7" y="6" width="3.4" height="12" rx="1.2" fill="currentColor"/>
+                <rect x="13.6" y="6" width="3.4" height="12" rx="1.2" fill="currentColor"/>
+            </svg>
+        </button>
+
+        <div class="reaction" id="reaction" aria-hidden="true"></div>
+
+        <p class="heard" id="heard" hidden></p>
+        <p class="problem" id="problem" role="alert" hidden></p>
+
+        <div class="replyBox" id="replyBox">
+            <p class="reply" id="reply" hidden></p>
+            <p class="placeholder" id="placeholder">الرد هيظهر هنا.</p>
+        </div>
+    </section>
+
+    <p class="caption" id="voiceNote" hidden>مفيش صوت عربي مثبّت على الجهاز، فالرد الصوتي ممكن يطلع غلط. نزّل Google TTS أو صوت عربي من إعدادات أندرويد.</p>
+
+    <section class="fallback">
+        <h2>لو المايك مش شغال</h2>
+        <div class="inputRow" id="writeRow" hidden>
+            <input type="text" id="draft" placeholder="اكتب سؤالك هنا…" enterkeyhint="send">
+            <button type="button" class="btn primary compact" id="sendBtn" disabled>ابعت</button>
+        </div>
+        <button type="button" class="btn compact" id="writeToggle">اكتب بدل ما تتكلم</button>
+        <div class="callout" id="noSpeech" hidden>
+            <strong>التعرف على الكلام مش متاح هنا</strong>
+            المتصفح ده مش فيه Web Speech، فالخانة اللي فوق هي الطريقة. الرد بالصوت شغال عادي.
+        </div>
+    </section>
+
+    <p class="foot">النسخة الأولى: كلام داخل، رد صوت ونص بره. المفتاح على الجهاز بس.</p>
+</main>
+
+<script>
+(function () {
+    'use strict';
+
+    var SYSTEM_PROMPT = [
+        'انت سَنَد، المساعد الشخصي لمحمد.',
+        'بترد بالمصري العامي، بإيجاز وبشكل مباشر: جملة أو جملتين على الأكثر.',
+        'لو الرد محتاج خطوات، اكتبها في سطور قصيرة.',
+        'متحكيش مقدمات ولا اعتذارات طويلة، وادخل في الموضوع على طول.',
+        'لو مش متأكد من حاجة قول مش متأكد.'
+    ].join(' ');
+
+    var DEFAULT_MODEL = 'gemini-2.5-flash';
+    var FALLBACK_MODEL = 'gemini-2.0-flash';
+    var ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+    var STATUS_TEXT = { idle: 'جاهز', listening: 'بيسمع…', thinking: 'بيفكر…', speaking: 'بيرد…', error: 'مشكلة' };
+
+    var el = {
+        head: document.getElementById('head'),
+        fact: document.getElementById('fact'),
+        settings: document.getElementById('settings'),
+        keyInput: document.getElementById('keyInput'),
+        modelInput: document.getElementById('modelInput'),
+        saveBtn: document.getElementById('saveBtn'),
+        clearBtn: document.getElementById('clearBtn'),
+        closeBtn: document.getElementById('closeBtn'),
+        saveNote: document.getElementById('saveNote'),
+        status: document.getElementById('status'),
+        statusText: document.getElementById('statusText'),
+        mic: document.getElementById('mic'),
+        micIcon: document.getElementById('micIcon'),
+        stopIcon: document.getElementById('stopIcon'),
+        reaction: document.getElementById('reaction'),
+        heard: document.getElementById('heard'),
+        problem: document.getElementById('problem'),
+        reply: document.getElementById('reply'),
+        placeholder: document.getElementById('placeholder'),
+        replyBox: document.getElementById('replyBox'),
+        voiceNote: document.getElementById('voiceNote'),
+        writeRow: document.getElementById('writeRow'),
+        draft: document.getElementById('draft'),
+        sendBtn: document.getElementById('sendBtn'),
+        writeToggle: document.getElementById('writeToggle'),
+        noSpeech: document.getElementById('noSpeech')
+    };
+
+    var state = { status: 'idle', heard: '', reply: '', emoji: '', problem: '' };
+    var key = '';
+    var model = DEFAULT_MODEL;
+    var recogniser = null;
+    var pressTimer = null;
+    var storageOk = true;
+
+    // ---------- storage ----------
+    function readStored(name) {
+        try { return window.localStorage.getItem(name) || ''; } catch (e) { storageOk = false; return ''; }
+    }
+    function writeStored(name, value) {
+        try { window.localStorage.setItem(name, value); return true; } catch (e) { storageOk = false; return false; }
+    }
+
+    key = readStored('sanad.key.v1');
+    model = readStored('sanad.model.v1') || DEFAULT_MODEL;
+    el.keyInput.value = key;
+    el.modelInput.value = model;
+
+    // ---------- speech helpers ----------
+    function recognitionCtor() {
+        return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    }
+    var supportsSpeech = !!recognitionCtor();
+    var supportsSynth = 'speechSynthesis' in window;
+
+    function arabicVoice() {
+        if (!supportsSynth) return null;
+        var voices = window.speechSynthesis.getVoices() || [];
+        var arabic = voices.filter(function (voice) { return /^ar/i.test(voice.lang); });
+        if (!arabic.length) return null;
+        for (var i = 0; i < arabic.length; i += 1) {
+            if (/^ar[-_]?EG/i.test(arabic[i].lang)) return arabic[i];
+        }
+        return arabic[0];
+    }
+
+    function refreshVoiceNote() {
+        if (!supportsSynth) { el.voiceNote.hidden = true; return; }
+        var voices = window.speechSynthesis.getVoices() || [];
+        el.voiceNote.hidden = !(voices.length > 0 && !arabicVoice());
+    }
+    if (supportsSynth) {
+        refreshVoiceNote();
+        window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceNote);
+    }
+
+    function firstEmoji(text) {
+        try {
+            var match = text.match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u);
+            return match ? match[0] : '';
+        } catch (e) {
+            return '';
+        }
+    }
+    function stripForSpeech(text) {
+        try {
+            return text.replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu, ' ')
+                .replace(/[*_#`>]/g, ' ').replace(/\s+/g, ' ').trim();
+        } catch (e) {
+            return text;
+        }
+    }
+
+    // ---------- rendering ----------
+    function render() {
+        el.status.className = 'status is-' + state.status;
+        el.statusText.textContent = STATUS_TEXT[state.status] || 'جاهز';
+        el.mic.disabled = state.status === 'thinking';
+        el.mic.classList.toggle('is-listening', state.status === 'listening');
+        el.micIcon.hidden = state.status === 'speaking';
+        el.stopIcon.hidden = state.status !== 'speaking';
+        el.mic.setAttribute('aria-label', state.status === 'speaking' ? 'وقف الصوت' : 'اتكلم');
+
+        el.reaction.innerHTML = '';
+        if (state.emoji) {
+            var span = document.createElement('span');
+            span.className = 'emoji';
+            span.textContent = state.emoji;
+            el.reaction.appendChild(span);
+        } else if (state.status === 'speaking') {
+            var wave = document.createElement('span');
+            wave.className = 'wave';
+            for (var i = 0; i < 5; i += 1) wave.appendChild(document.createElement('i'));
+            el.reaction.appendChild(wave);
+        }
+
+        if (state.heard && state.status !== 'listening') {
+            el.heard.hidden = false;
+            el.heard.textContent = 'سمعتك: ' + state.heard;
+        } else {
+            el.heard.hidden = true;
+        }
+
+        if (state.problem) {
+            el.problem.hidden = false;
+            el.problem.textContent = state.problem;
+        } else {
+            el.problem.hidden = true;
+        }
+
+        if (state.reply) {
+            el.reply.hidden = false;
+            el.reply.textContent = state.reply;
+            el.reply.className = state.reply.length > 150 ? 'reply is-long' : 'reply';
+            el.placeholder.hidden = true;
+        } else {
+            el.reply.hidden = true;
+            el.placeholder.hidden = false;
+            el.placeholder.textContent = state.status === 'thinking' ? 'بيفكر…' : 'الرد هيظهر هنا.';
+        }
+        el.replyBox.scrollTop = 0;
+
+        var hasKey = !!key.trim();
+        el.fact.textContent = hasKey ? 'المفتاح متسجل على الجهاز' : 'محتاج مفتاح Gemini';
+        el.fact.className = hasKey ? 'fact known' : 'fact';
+        el.sendBtn.disabled = !el.draft.value.trim() || state.status === 'thinking';
+    }
+
+    // ---------- speech ----------
+    function speak(text) {
+        var clean = stripForSpeech(text);
+        if (!supportsSynth || !clean) { state.status = 'idle'; render(); return; }
+        try {
+            window.speechSynthesis.cancel();
+            var utterance = new SpeechSynthesisUtterance(clean);
+            utterance.lang = 'ar-EG';
+            utterance.rate = 1;
+            var voice = arabicVoice();
+            if (voice) utterance.voice = voice;
+            utterance.onstart = function () { state.status = 'speaking'; render(); };
+            utterance.onend = function () { state.status = 'idle'; render(); };
+            utterance.onerror = function () { state.status = 'idle'; render(); };
+            window.speechSynthesis.speak(utterance);
+        } catch (e) {
+            state.status = 'idle';
+            render();
+        }
+    }
+
+    function geminiError(status, message) {
+        if (status === 400 && /api key not valid|api_key_invalid/i.test(message)) return 'مفتاح Gemini مش صح. راجع المفتاح في الإعدادات.';
+        if (status === 401 || status === 403) return 'جوجل رفضت المفتاح ده. اتأكد إنه مفتاح Gemini API من aistudio.google.com/apikey.';
+        if (status === 429) return 'الحصة المجانية خلصت دلوقتي. جرب بعد شوية أو استنى بكرة.';
+        if (status >= 500) return 'سيرفر Gemini وقع دلوقتي. جرب تاني بعد دقيقة.';
+        return 'Gemini رجّع خطأ ' + status + (message ? ': ' + message.slice(0, 120) : '');
+    }
+
+    function requestGemini(apiKey, modelName, question, withThinking) {
+        var generationConfig = { temperature: 0.8, maxOutputTokens: 400 };
+        if (withThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+        return fetch(ENDPOINT + '/' + modelName + ':generateContent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                contents: [{ role: 'user', parts: [{ text: question }] }],
+                generationConfig: generationConfig
+            })
+        });
+    }
+
+    function ask(text) {
+        var question = (text || '').trim();
+        if (!question) return;
+        if (!key.trim()) {
+            state.problem = 'محتاج مفتاح Gemini الأول. حطه من الإعدادات (دوسة طويلة على العنوان فوق).';
+            state.status = 'error';
+            openSettings();
+            render();
+            return;
+        }
+        state.heard = question;
+        state.reply = '';
+        state.emoji = '';
+        state.problem = '';
+        state.status = 'thinking';
+        render();
+
+        var candidates = [model || DEFAULT_MODEL, FALLBACK_MODEL];
+        run(0);
+
+        function run(index) {
+            if (index >= candidates.length) {
+                state.status = 'error';
+                state.problem = 'مش عارف أوصل لـGemini. اتأكد من النت.';
+                render();
+                return;
+            }
+            var activeModel = candidates[index];
+            var wantsThinking = /^gemini-2\.5/.test(activeModel);
+            requestGemini(key.trim(), activeModel, question, wantsThinking).then(function (response) {
+                if (response.ok) {
+                    return response.json().then(function (data) {
+                        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+                        var answer = Array.isArray(parts) ? parts.map(function (part) { return (part && part.text) || ''; }).join(' ').trim() : '';
+                        if (!answer) {
+                            state.status = 'error';
+                            state.problem = 'Gemini رد فاضي. جرب تسأل تاني.';
+                            render();
+                            return;
+                        }
+                        state.reply = answer;
+                        state.emoji = firstEmoji(answer);
+                        render();
+                        speak(answer);
+                    });
+                }
+                return response.json().catch(function () { return null; }).then(function (body) {
+                    var message = (body && body.error && body.error.message) || '';
+                    if (response.status === 400 && wantsThinking && /thinking/i.test(message)) {
+                        return requestGemini(key.trim(), activeModel, question, false).then(function (retry) {
+                            if (retry.ok) {
+                                return retry.json().then(function (data) {
+                                    var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+                                    var answer = Array.isArray(parts) ? parts.map(function (part) { return (part && part.text) || ''; }).join(' ').trim() : '';
+                                    if (answer) {
+                                        state.reply = answer;
+                                        state.emoji = firstEmoji(answer);
+                                        render();
+                                        speak(answer);
+                                        return;
+                                    }
+                                    state.status = 'error';
+                                    state.problem = 'Gemini رد فاضي. جرب تسأل تاني.';
+                                    render();
+                                });
+                            }
+                            return retry.json().catch(function () { return null; }).then(function (retryBody) {
+                                var retryMessage = (retryBody && retryBody.error && retryBody.error.message) || '';
+                                state.status = 'error';
+                                state.problem = geminiError(retry.status, retryMessage);
+                                render();
+                            });
+                        });
+                    }
+                    var retryWithFallback = index === 0 && (response.status === 404 || /not found|not supported|does not support/i.test(message));
+                    if (retryWithFallback) {
+                        run(index + 1);
+                        return;
+                    }
+                    state.status = 'error';
+                    state.problem = geminiError(response.status, message);
+                    render();
+                });
+            }).catch(function () {
+                state.status = 'error';
+                state.problem = 'مش عارف أوصل لـGemini. اتأكد إن النت شغال على الجهاز.';
+                render();
+            });
+        }
+    }
+
+    function listen() {
+        if (state.status === 'thinking') return;
+        if (!key.trim()) {
+            state.problem = 'محتاج مفتاح Gemini الأول. حطه من الإعدادات (دوسة طويلة على العنوان فوق).';
+            state.status = 'error';
+            openSettings();
+            render();
+            return;
+        }
+        if (state.status === 'speaking') {
+            if (supportsSynth) window.speechSynthesis.cancel();
+            state.status = 'idle';
+            render();
+            return;
+        }
+        var Recognition = recognitionCtor();
+        if (!Recognition) {
+            el.writeRow.hidden = false;
+            state.status = 'error';
+            state.problem = 'المتصفح ده مش بيدعم التعرف على الكلام (Web Speech). اكتب في الخانة اللي تحت، وده بيشتغل عادي.';
+            render();
+            return;
+        }
+        try {
+            if (recogniser) { try { recogniser.abort(); } catch (e) {} }
+            var recognition = new Recognition();
+            recognition.lang = 'ar-EG';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.onstart = function () {
+                state.status = 'listening';
+                state.problem = '';
+                state.heard = '';
+                render();
+            };
+            recognition.onresult = function (event) {
+                var transcript = (event && event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript) || '';
+                ask(transcript);
+            };
+            recognition.onerror = function (event) {
+                var code = (event && event.error) || 'unknown';
+                if (code === 'aborted') return;
+                state.status = 'error';
+                el.writeRow.hidden = false;
+                if (code === 'not-allowed' || code === 'service-not-allowed') {
+                    state.problem = 'المتصفح مش سامح بالمايك للصفحة دي. دوس على القفل جنب العنوان واسمح بالمايك، وبعدها جرب تاني.';
+                } else if (code === 'audio-capture') {
+                    state.problem = 'مفيش مايك المتصفح شايفه. اتأكد إن المايك شغال ومش مستخدم في تطبيق تاني.';
+                } else if (code === 'network') {
+                    state.problem = 'التعرف على الكلام محتاج إنترنت. اتأكد من النت وجرب تاني.';
+                } else if (code === 'no-speech') {
+                    state.problem = 'مسمعتش حاجة. دوس الدايرة تاني واتكلم أقرب للمايك.';
+                } else {
+                    state.problem = 'المايك وقف: ' + code + '. اكتب في الخانة تحت لو فضلت واقفة.';
+                }
+                render();
+            };
+            recognition.onend = function () {
+                if (state.status === 'listening') {
+                    state.status = 'idle';
+                    render();
+                }
+            };
+            recogniser = recognition;
+            recognition.start();
+        } catch (error) {
+            state.status = 'error';
+            el.writeRow.hidden = false;
+            state.problem = 'مش عارف أشغل المايك: ' + ((error && error.message) || String(error));
+            render();
+        }
+    }
+
+    // ---------- settings ----------
+    function openSettings() {
+        el.keyInput.value = key;
+        el.modelInput.value = model;
+        el.settings.hidden = false;
+        updateSaveNote();
+    }
+    function updateSaveNote() {
+        if (storageOk) {
+            el.saveNote.hidden = true;
+            el.saveNote.textContent = '';
+        } else {
+            el.saveNote.hidden = false;
+            el.saveNote.textContent = 'التخزين الدائم مش متاح في المتصفح ده، فالمفتاح شغال لحد ما تقفل الصفحة.';
+        }
+    }
+    el.saveBtn.addEventListener('click', function () {
+        key = el.keyInput.value.trim();
+        model = (el.modelInput.value || DEFAULT_MODEL).trim();
+        writeStored('sanad.key.v1', key);
+        writeStored('sanad.model.v1', model);
+        el.settings.hidden = true;
+        state.problem = '';
+        state.status = 'idle';
+        updateSaveNote();
+        render();
+    });
+    el.clearBtn.addEventListener('click', function () {
+        key = '';
+        el.keyInput.value = '';
+        writeStored('sanad.key.v1', '');
+        state.reply = '';
+        state.heard = '';
+        state.emoji = '';
+        state.problem = '';
+        state.status = 'idle';
+        render();
+    });
+    el.closeBtn.addEventListener('click', function () { el.settings.hidden = true; });
+
+    el.head.addEventListener('pointerdown', function () {
+        if (pressTimer) clearTimeout(pressTimer);
+        pressTimer = setTimeout(function () {
+            pressTimer = null;
+            openSettings();
+        }, 700);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (name) {
+        el.head.addEventListener(name, function () {
+            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        });
+    });
+
+    // ---------- controls ----------
+    el.mic.addEventListener('click', listen);
+    el.writeToggle.addEventListener('click', function () {
+        el.writeRow.hidden = false;
+        el.draft.focus();
+    });
+    el.draft.addEventListener('input', render);
+    el.draft.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') sendDraft();
+    });
+    el.sendBtn.addEventListener('click', sendDraft);
+    function sendDraft() {
+        var text = el.draft.value.trim();
+        if (!text) return;
+        el.draft.value = '';
+        ask(text);
+    }
+
+    if (!supportsSpeech) {
+        el.noSpeech.hidden = false;
+        el.writeRow.hidden = false;
+    }
+
+    render();
+})();
+</script>
+</body>
+</html>
